@@ -41,6 +41,7 @@ import {
   contentHost,
   dynamicText,
   makeFixedFrame,
+  neutralizeFixedFrameInteraction,
   fitElementCollider,
   liftInZ,
   roleSize
@@ -101,6 +102,11 @@ export class RoomMixUI extends BaseScriptComponent {
     trayFrame.onInitialized.add(() => {
       trayFrame.innerSize = new vec2(TRAY_WIDTH_CM, TRAY_HEIGHT_CM)
     })
+    // The tray is a FIXED shelf — it needs NO interaction. Robustly neutralize its
+    // Interactable + InteractionPlane (+ manip + collider child) so its surface can
+    // never catch the pointer ray aimed at the coplanar orbs. Re-asserts past UIKit's
+    // late re-enable. Frame chrome is untouched, so the bright tray edge still renders.
+    neutralizeFixedFrameInteraction(this, trayRoot)
 
     // ── Gather button: ~8cm capsule pinch target with the replay icon ──────────
     const gatherRoot = panelRoot(host, "gatherButton", GATHER_POSE)

@@ -158,6 +158,65 @@ export function orbNameLabelEnabled(): boolean {
   return so.enabled
 }
 
+/**
+ * Whether a named ScriptComponent-class interaction component on a SceneObject is
+ * enabled. IK's Interactable / InteractionPlane / InteractableManipulation are all
+ * ScriptComponents; resolve the one whose runtime API surface matches `kind`, then
+ * read its `.enabled` flag. Returns {found, enabled}. `found:false` means no such
+ * component is present (treated by callers as "not interactive").
+ */
+export function interactionScriptEnabled(
+  objName: string,
+  kind: "Interactable" | "InteractionPlane" | "InteractableManipulation",
+): {found: boolean; enabled: boolean} {
+  const so = findSceneObjectByName(objName)
+  if (!so) throw new Error(`Scene object "${objName}" not found`)
+  const scripts = so.getComponents("Component.ScriptComponent") as any[]
+  for (const s of scripts) {
+    if (!s) continue
+    let match = false
+    if (kind === "InteractableManipulation") {
+      // The manip exposes canTranslate()/canRotate()/canScale().
+      match = typeof s.canTranslate === "function" && typeof s.canScale === "function"
+    } else if (kind === "Interactable") {
+      // Interactable exposes onHoverEnter/onTriggerStart event APIs and NOT the
+      // manip's canTranslate(), and NOT the InteractionPlane's size options.
+      match =
+        !!s.onHoverEnter &&
+        !!s.onTriggerStart &&
+        typeof s.canTranslate !== "function" &&
+        s.nearFieldExitDepth === undefined
+    } else {
+      // InteractionPlane exposes the near/far field depth options.
+      match = s.nearFieldExitDepth !== undefined || s.farFieldZone !== undefined
+    }
+    if (match) {
+      return {found: true, enabled: !!s.enabled}
+    }
+  }
+  return {found: false, enabled: false}
+}
+
+/**
+ * Cast a ray from `start` through `through` (continuing past it) and return the
+ * FIRST-hit SceneObject's name (or null if no hit), using the Lens-runtime Physics
+ * global probe (rayCastSync hits physics ColliderComponents — the same colliders
+ * IK's legacy Preview path uses). The probe may not see IK-managed Interactable
+ * colliders; callers must handle a null/absent result and fall back.
+ */
+export function firstRayHitName(start: vec3, through: vec3): {hit: boolean; name: string | null} {
+  const probe = (Physics as any).createGlobalProbe()
+  // Extend the ray well past the target so it reaches the orb AND anything behind.
+  const dir = through.sub(start)
+  const len = dir.length
+  if (len < 1e-4) return {hit: false, name: null}
+  const end = start.add(dir.uniformScale((len + 100) / len))
+  const result = probe.rayCastSync(start, end)
+  if (!result || !result.collider) return {hit: false, name: null}
+  const so = result.collider.getSceneObject()
+  return {hit: true, name: so ? so.name : null}
+}
+
 /** Find the camera SceneObject (same walk as the Lens) and report its AudioListener. */
 export function cameraAudioListener(): Component | null {
   const count = global.scene.getRootObjectsCount()

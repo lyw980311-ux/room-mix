@@ -15,6 +15,7 @@ import {RoomMixC9HuesAndHoverScenario} from "./RoomMixC9HuesAndHoverScenario"
 import {RoomMixC10ManipFlagsScenario} from "./RoomMixC10ManipFlagsScenario"
 import {RoomMixC11SpatialAudioScenario} from "./RoomMixC11SpatialAudioScenario"
 import {RoomMixC12StemsInTimeScenario} from "./RoomMixC12StemsInTimeScenario"
+import {RoomMixC14RayHitsOrbFirstScenario} from "./RoomMixC14RayHitsOrbFirstScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -63,6 +64,10 @@ export class LeafIndex extends BaseScriptComponent {
     {
       id: "roommix-c12-stems-in-time",
       typename: RoomMixC12StemsInTimeScenario.getTypeName(),
+    },
+    {
+      id: "roommix-c14-ray-hits-orb-first",
+      typename: RoomMixC14RayHitsOrbFirstScenario.getTypeName(),
     },
   ]
 }

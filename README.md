@@ -10,8 +10,8 @@ No glasses needed.
 
 1. Open `LearnSpecsLens.esproj` in Lens Studio 5.25.1 and accept the LEAF plugin if asked.
 2. Use the Interactive Preview, with the sound on. Headphones make left and right easier to hear.
-3. Click and drag an orb to carry it. Release to leave it floating there.
-4. Move with W A S D and Q / E. Walk toward an orb and its part gets louder. Walk away and it fades.
+3. Click and drag an orb to carry it. Release to leave it floating there. Rest the pointer on the orb for a moment before you press: a very quick click may not register in the preview.
+4. Move with W A S D (or the arrow keys) and Q / E. Walk toward an orb and its part gets louder. Walk away and it fades. If a non-Latin keyboard input source is active (for example a Korean IME), W A S D may not register — switch to an English/Latin input source, or use the arrow keys (left and right strafe).
 5. Aim at an orb: it lights up and its name appears above it (Drums, Bass, Chords, Melody).
 6. Press Gather to bring all four back to the tray.
 
@@ -21,7 +21,7 @@ No glasses needed.
 |---|---|
 | `devpost/design-brief.md` | The plan, written with the Devpost `plan-lens` skill before any building. |
 | `Assets/Scripts/RoomMix*.ts` | The Lens logic. `RoomMixOrbController.ts` measures the distance from the camera to each orb every frame and sets that part's volume from it (full within 50 cm, near silent by 250 cm), switches on left/right placement, and pulses each orb from its own part. `RoomMixAudioSync.ts` starts the four loops together. `RoomMixStemEnvelopes.ts` holds the loudness curve of each part for the pulse. |
-| `Assets/Scripts/Leaf/` | Eleven LEAF scenarios: one for each done criterion in the brief, and six added after a review of the first build. |
+| `Assets/Scripts/Leaf/` | Twelve LEAF scenarios: one for each done criterion in the brief, six added after a review of the first build, and one added after a pointer bug found while recording the demo. |
 | `Assets/GeneratedSFX/` | The four parts as 12-second loops (80 BPM, A minor) and three small interface sounds. All synthesized by script during the build. No samples. |
 | `Assets/GeneratedMeshes/` | The four orbs. |
 | `tempAssetGen/`, `.clad/tmp/` | The scripts that generated and measured the sounds and generated the orb meshes. |
@@ -49,7 +49,11 @@ The first build passed these five but still differed from the brief in ways the 
 | Left and right | Spatial placement is on for the four parts, and the engine's own distance fade is off so the script is the only fade |
 | In time | The four loops report the same playback position in the same frame after about 20 seconds |
 
-Also confirmed in the Interactive Preview: the Gather button responds to a pointer pinch aimed at it, not only to the test calling it directly.
+Recording the demo then showed something no test had caught: in the Interactive Preview the mouse could not grab an orb. The tests move the orbs by calling the interaction directly, so they never used the pointer. Two changes followed. The tray frame's own interaction is switched off so it cannot catch the pointer, and a twelfth scenario (`RoomMixC14RayHitsOrbFirstScenario`) checks that and casts a ray from the camera at each orb to see what it hits first. And each orb's hit box, which sat on the model's pivot at the base of the sphere and could cover the Gather button, now sits on the visible sphere (`moveHitVolumeOntoVisual` in `RoomMixOrbController.ts`).
+
+Confirmed with the real mouse pointer in the Interactive Preview after those changes: all four orbs can be dragged, each name appears when its orb is aimed at, and Gather brings all four back. The demo video is that session.
+
+Not re-run after the last change (the hit box): the twelve LEAF scenarios. All twelve passed in the run just before it.
 
 Measured from the audio files: all four parts together at full volume peak at 0.92 of full scale, and the four parts sit within 2.6 dB of each other (A-weighted).
 

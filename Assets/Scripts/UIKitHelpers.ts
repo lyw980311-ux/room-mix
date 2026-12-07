@@ -52,6 +52,8 @@ import {
 import {Button} from "UIKit.lspkg/Scripts/Components/Button/Button"
 import {Frame} from "UIKit.lspkg/Scripts/Components/Frame/Frame"
 import {InteractableManipulation} from "InteractionKit.lspkg/Components/Interaction/InteractableManipulation/InteractableManipulation"
+import {Interactable} from "InteractionKit.lspkg/Components/Interaction/Interactable/Interactable"
+import {InteractionPlane} from "InteractionKit.lspkg/Components/Interaction/InteractionPlane/InteractionPlane"
 import {ElementContent, TextAlignment} from "UIKit.lspkg/Scripts/Components/Content/ElementContent"
 import {addContentToElement} from "UIKit.lspkg/Scripts/Components/Content/ElementContentFactory"
 import {RoundedRectangle} from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle"
@@ -669,6 +671,78 @@ export function makeFixedFrame(host: SceneObject): Frame {
     }
   })
   return frame
+}
+
+/**
+ * Robustly NEUTRALIZE a fixed Frame's pointer interaction so its surface can never
+ * catch a real pointer ray aimed at content behind/beside it.
+ *
+ * `makeFixedFrame` disables the manip, the InteractionPlane and the collider child
+ * inside `frame.onInitialized`, but UIKit's Frame can (re)create and re-ENABLE the
+ * host's `Interactable` + `InteractionPlane` ScriptComponents LATER in its own init
+ * chain (after onInitialized fires), so the disable does not stick — the surviving
+ * Interactable + InteractionPlane keep presenting an interactive surface. Measured
+ * on the RoomMix tray: its Interactable intercepted the pointer so coplanar orbs
+ * never received hover/drag.
+ *
+ * This disables ALL THREE host interaction scripts (Interactable, InteractionPlane,
+ * InteractableManipulation) and the InteractionPlaneColliderRoot child, and RE-ASSERTS
+ * that on a short DelayedCallbackEvent AND on the first several UpdateEvents of the
+ * owning component, so a late UIKit enable is undone within a frame or two. It never
+ * touches the Frame visual chrome or a Billboard (visual-only), so the bright tray
+ * edge still renders and the panel still faces the user.
+ *
+ * `owner` is the ScriptComponent that owns the frame (used to create the lifecycle
+ * events); `host` is the Frame's SceneObject.
+ */
+export function neutralizeFixedFrameInteraction(
+  owner: BaseScriptComponent,
+  host: SceneObject
+): void {
+  const disableOnce = (): void => {
+    const interactable = host.getComponent(Interactable.getTypeName()) as Interactable | null
+    if (interactable && !isNull(interactable) && interactable.enabled) interactable.enabled = false
+
+    const plane = host.getComponent(InteractionPlane.getTypeName()) as InteractionPlane | null
+    if (plane && !isNull(plane) && plane.enabled) plane.enabled = false
+
+    const manip = host.getComponent(
+      InteractableManipulation.getTypeName()
+    ) as InteractableManipulation | null
+    if (manip && !isNull(manip)) {
+      manip.setCanTranslate(false)
+      manip.setCanRotate(false)
+      manip.setCanScale(false)
+      if (manip.enabled) manip.enabled = false
+    }
+
+    for (let i = host.getChildrenCount() - 1; i >= 0; i--) {
+      const child = host.getChild(i)
+      if (!isNull(child) && child.name === "InteractionPlaneColliderRoot" && child.enabled) {
+        child.enabled = false
+      }
+    }
+  }
+
+  // Immediate pass (host scripts may already exist).
+  disableOnce()
+
+  // Re-assert shortly after startup so a late UIKit (re)enable is undone. Frame's
+  // own InteractionPlane registration lands after onInitialized; a small delay
+  // catches it even if it fires on a later frame.
+  const delayed = owner.createEvent("DelayedCallbackEvent") as DelayedCallbackEvent
+  delayed.bind(() => disableOnce())
+  delayed.reset(0.2)
+
+  // Belt-and-braces: re-assert on the first several UpdateEvents too, so any
+  // enable that slips past the single delayed pass is corrected within ~frames.
+  let reassertFrames = 10
+  const upd = owner.createEvent("UpdateEvent")
+  upd.bind(() => {
+    disableOnce()
+    reassertFrames--
+    if (reassertFrames <= 0) upd.enabled = false
+  })
 }
 
 // ─── Buttons ───────────────────────────────────────────────────────────────

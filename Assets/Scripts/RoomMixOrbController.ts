@@ -10,6 +10,7 @@
 
 import { Interactable } from "InteractionKit.lspkg/Components/Interaction/Interactable/Interactable";
 import { InteractableManipulation } from "InteractionKit.lspkg/Components/Interaction/InteractableManipulation/InteractableManipulation";
+import { InteractionManager } from "InteractionKit.lspkg/Core/InteractionManager/InteractionManager";
 import { clamp01, findCameraObject } from "./RoomMixSceneContracts";
 import { sampleStemEnvelope } from "./RoomMixStemEnvelopes";
 
@@ -132,6 +133,7 @@ export class RoomMixOrbController extends BaseScriptComponent {
 
     const interactable = so.getComponent(Interactable.getTypeName()) as Interactable;
     if (interactable) {
+      this.moveHitVolumeOntoVisual(interactable);
       interactable.onHoverEnter.add((_e) => {
         this.hovered = true;
         this.callbacks.onAim(this.partName, this);
@@ -156,6 +158,65 @@ export class RoomMixOrbController extends BaseScriptComponent {
     } else {
       print("RoomMixOrbController: no InteractableManipulation on orb — drag disabled.");
     }
+  }
+
+  /**
+   * The orb GLBs are modelled with their pivot at the base (mesh y 0..10 cm), so the
+   * visible sphere sits half its height ABOVE this root, while the root's authored
+   * 10 cm Box collider is centred ON the root. A pointer could only catch the lower
+   * half of the sphere plus the empty space under it, and that invisible box also
+   * covered the Gather button whenever an orb sat just above it. Fix: give
+   * Interaction Kit a box that matches the visible sphere (a child centred on the
+   * mesh bounds) and switch the root box off. The root itself does not move, so tray
+   * homes, distances and the label anchor are unchanged.
+   */
+  private moveHitVolumeOntoVisual(interactable: Interactable): void {
+    const so = this.getSceneObject();
+    const rootCollider = so.getComponent("Physics.ColliderComponent") as ColliderComponent;
+    const mesh = this.orbVisual.mesh;
+    if (!rootCollider || !mesh) {
+      return;
+    }
+    // Mesh bounds -> world -> this root's local space. All 8 corners, so any
+    // rotation on the visual is covered. Runs before the first beat pulse.
+    const visualToWorld = this.orbVisual.getSceneObject().getTransform().getWorldTransform();
+    const worldToRoot = so.getTransform().getInvertedWorldTransform();
+    const a = mesh.aabbMin;
+    const b = mesh.aabbMax;
+    let lo = new vec3(Infinity, Infinity, Infinity);
+    let hi = new vec3(-Infinity, -Infinity, -Infinity);
+    for (let i = 0; i < 8; i++) {
+      const corner = new vec3(i & 1 ? b.x : a.x, i & 2 ? b.y : a.y, i & 4 ? b.z : a.z);
+      const p = worldToRoot.multiplyPoint(visualToWorld.multiplyPoint(corner));
+      lo = vec3.min(lo, p);
+      hi = vec3.max(hi, p);
+    }
+
+    const hitSo = global.scene.createSceneObject(so.name + "HitVolume");
+    hitSo.setParent(so);
+    hitSo.layer = so.layer;
+    const hitT = hitSo.getTransform();
+    hitT.setLocalPosition(lo.add(hi).uniformScale(0.5));
+    hitT.setLocalRotation(quat.quatIdentity());
+    hitT.setLocalScale(vec3.one());
+    const hit = hitSo.createComponent("Physics.ColliderComponent") as ColliderComponent;
+    const box = Shape.createBoxShape();
+    box.size = hi.sub(lo);
+    hit.shape = box;
+    hit.fitVisual = false;
+    hit.debugDrawEnabled = rootCollider.debugDrawEnabled;
+
+    // Hand Interaction Kit the new box as this orb's only collider, then switch the
+    // old root box off so it can no longer catch the ray under the sphere.
+    interactable.colliders = [hit];
+    InteractionManager.getInstance().notifyInteractableOptionsChanged(interactable);
+    rootCollider.enabled = false;
+    const c = hitT.getLocalPosition();
+    print(
+      `RoomMixOrbController: ${so.name} hit box moved onto the sphere ` +
+        `(centre ${c.x.toFixed(1)},${c.y.toFixed(1)},${c.z.toFixed(1)} cm, ` +
+        `size ${box.size.x.toFixed(1)} cm)`
+    );
   }
 
   private onUpdate(): void {
