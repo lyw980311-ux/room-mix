@@ -1,0 +1,128 @@
+- !<AssetImportMetadata/ae55f595-bb2b-444e-b282-b7b5ea4a5222>
+  ImportedAssetIds:
+    .hidden/OrbEmissive: !<reference> 81e35228-ba05-4e8d-87a9-adf1a8fa4285
+    26ba073d67b9d0dd: !<reference> edb783d6-d1cd-4189-87dc-2a4029fd9f1b
+    88ab437fd121cc69: !<reference> b7f3271f-75b2-4d80-b0ba-70276f67666e
+    8c2c6f3cf8d060fd: !<reference> 2bf2f074-8dca-443f-9bab-c5fea9ba10ab
+    Materials/OrbEmissive: !<reference> 7707fd18-5373-4fda-b6cb-d3014bc63fae
+    Materials/OrbEmissive|OrbEmissive|GraphPassInfo: !<reference> cd5d8b6b-a928-4f63-842a-220bae15ca2f
+    Meshes/Mesh 1: !<reference> fdf64460-50c1-41ce-ae6d-5973b88a06fb
+    Scene: !<reference> ad19d699-098d-4aef-bb58-6bab42d0d22c
+    d596665d1a4bffd1: !<reference> bfa96cb8-386e-4851-a62c-6ecf8aa7e775
+    ed3acca98b96b0a1: !<reference> 24a8914b-8a8a-4b36-9d5e-cb28300c3b01
+  ImporterName: GltfImporter
+  PrimaryAsset: !<reference> ad19d699-098d-4aef-bb58-6bab42d0d22c
+  PackageType: LegacyPackage
+  LegacyPackagePolicy: CanBeUnpackedTransparent
+  ExtraData:
+    {}
+  AssetDataMap:
+    Scene: !<own> d5614cce-b376-4584-b31d-fa0c132f718d
+  DependentFiles:
+    []
+  ImporterSettings: !<GltfImporterSettings>
+    UseLegacyImporter: false
+    WithMaterials: true
+    NamingConvention: ByCategorySanitizeV2
+    PersistentIdGenerationAlgorithm: DescriptorBasedV2
+    AnimationCurveOptimization: true
+    CustomAnimationSamplingRate: 30.000000
+    ImportVertexColor: true
+    ImportTangents: true
+    ImportMorphTargetAnimation: true
+    ConvertMetersToCentimeters: true
+    RegenerateTangents: false
+    OptimizeMesh: true
+  CompressionSettings: !<ComplexCompressionSettings>
+    Presets:
+      None Compression: !<FileCompressionSettings>
+        {}
+    ExtensionMappings:
+      mesh: None Compression
+    Overrides:
+      {}
+- !<SceneObject/24a8914b-8a8a-4b36-62a1-34d7cff3c4fe>
+  PrefabRemaps:
+    []
+  Name: geometry_0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> bfa96cb8-386e-4851-59d3-91307558188a
+- !<SceneObject/2bf2f074-8dca-443f-6454-3a015645ef54>
+  PrefabRemaps:
+    []
+  Name: Scene0
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 24a8914b-8a8a-4b36-62a1-34d7cff3c4fe
+  Components:
+    []
+- !<SceneObject/b7f3271f-75b2-4d80-4f45-8fd890989991>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 2bf2f074-8dca-443f-6454-3a015645ef54
+  Components:
+    []
+- !<RenderMeshVisual/bfa96cb8-386e-4851-59d3-91307558188a>
+  PrefabRemaps:
+    []
+  Name: ""
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 7707fd18-5373-4fda-b6cb-d3014bc63fae
+  Mesh: !<reference> fdf64460-50c1-41ce-ae6d-5973b88a06fb
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<ObjectPrefabAssetData/d5614cce-b376-4584-b31d-fa0c132f718d>
+  Prototype: !<ObjectOwner/cbc6dd63-18dd-4560-b122-046b4d424d2a>
+    PackagePath: ""
+    objects:
+      - !<own> edb783d6-d1cd-4189-7823-d5bfd60260e4
+- !<SceneObject/edb783d6-d1cd-4189-7823-d5bfd60260e4>
+  PrefabRemaps:
+    []
+  Name: OrbMelody
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> b7f3271f-75b2-4d80-4f45-8fd890989991
+  Components:
+    []

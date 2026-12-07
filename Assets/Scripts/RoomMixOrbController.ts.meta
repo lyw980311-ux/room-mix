@@ -1,0 +1,65 @@
+- !<AssetImportMetadata/bb725ae4-5a11-42f0-a9cf-110f6c555e71>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> deb0d2f5-abff-45bc-b108-797992b9ccf1
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> deb0d2f5-abff-45bc-b108-797992b9ccf1
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> f899fe14-5f11-4eaf-9f38-34cecbdafc9f
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/f899fe14-5f11-4eaf-9f38-34cecbdafc9f>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: a8eb1ae8-2570-4ee0-9904-841ccced8eb3
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    baseEmissiveColor: false
+    fullVolumeDistanceCm: false
+    nearBrightenBoost: false
+    orbVisual: false
+    partName: false
+    pulseAmount: false
+    silenceDistanceCm: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - orbVisual: !<reference.RenderMeshVisual> 00000000-0000-0000-0000-000000000000
+      partName: Orb
+      fullVolumeDistanceCm: !<float> 50.000000
+      silenceDistanceCm: !<float> 250.000000
+      pulseAmount: 0.150000
+      nearBrightenBoost: 1.500000
+      baseEmissiveColor: !<Vec4> {x: 1.000000, y: 0.700000, z: 0.200000, w: 1.000000}
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input Component.RenderMeshVisual orbVisual
+    - '// @input string partName = "Orb"'
+    - // @input float fullVolumeDistanceCm = 50
+    - // @input float silenceDistanceCm = 250
+    - // @input float pulseAmount = 0.15
+    - // @input float nearBrightenBoost = 1.5
+    - "// @input vec4 baseEmissiveColor = {1,0.7,0.2,1}"
