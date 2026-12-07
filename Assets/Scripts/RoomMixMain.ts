@@ -12,6 +12,7 @@
 import { RoomMixUI } from "./RoomMixUI";
 import { RoomMixOrbController } from "./RoomMixOrbController";
 import { RoomMixAudioSync } from "./RoomMixAudioSync";
+import { findCameraObject } from "./RoomMixSceneContracts";
 
 @component
 export class RoomMixMain extends BaseScriptComponent {
@@ -51,6 +52,11 @@ export class RoomMixMain extends BaseScriptComponent {
   private started = false;
   private startHintVisible = true;
   private aimedCount = 0; // how many orbs currently report aim (hover)
+  // The orb currently aimed at (most recent hover-enter). The name label follows
+  // it each frame and billboards toward the user while visible.
+  private aimedOrb: RoomMixOrbController | null = null;
+  // Camera transform for billboarding the floating name label (null if no camera).
+  private camTransform: Transform | null = null;
 
   onAwake() {
     if (
@@ -70,6 +76,9 @@ export class RoomMixMain extends BaseScriptComponent {
     // Sibling ScriptComponents may not have awoken yet — defer ALL cross-component
     // wiring to OnStartEvent (Essential Pattern #10 / Hard Rule 3).
     this.createEvent("OnStartEvent").bind(() => this.onStart());
+    // Per-frame: keep the floating name label stuck to the aimed orb and facing
+    // the user. LateUpdate so it runs after the orb's own manipulation moves it.
+    this.createEvent("LateUpdateEvent").bind(() => this.onLateUpdate());
 
     if (this.debugColliders) {
       this.setColliderDebugAll(this.getSceneObject(), true);
@@ -78,6 +87,10 @@ export class RoomMixMain extends BaseScriptComponent {
 
   private onStart(): void {
     this.started = true;
+
+    // Resolve the camera for billboarding the floating name label (guard null).
+    const camObj = findCameraObject();
+    this.camTransform = camObj ? camObj.getTransform() : null;
 
     // 1) Hand each orb its stem + the shared transport, and wire its callbacks.
     for (let i = 0; i < this.orbControllers.length; i++) {
@@ -88,7 +101,7 @@ export class RoomMixMain extends BaseScriptComponent {
       }
       orb.bindTransport(this.audioSync);
       orb.setCallbacks({
-        onAim: (name: string) => this.onOrbAim(name),
+        onAim: (name: string, aimed: RoomMixOrbController) => this.onOrbAim(name, aimed),
         onUnaim: () => this.onOrbUnaim(),
         onGrab: () => this.onOrbGrab(),
         onPlace: () => this.onOrbPlace(),
@@ -108,17 +121,35 @@ export class RoomMixMain extends BaseScriptComponent {
   }
 
   // ---- Aim (hover) -> orb name label ------------------------------------------------
-  private onOrbAim(name: string): void {
+  private onOrbAim(name: string, orb: RoomMixOrbController): void {
     if (!this.started) return;
     this.aimedCount++;
-    this.roomMixUI.showOrbName(name);
+    // Track the aimed orb so the label can follow it; show the label AT the orb.
+    this.aimedOrb = orb;
+    this.roomMixUI.showOrbNameAt(name, orb.getLabelAnchorWorld());
+    if (this.camTransform) {
+      this.roomMixUI.billboardOrbName(this.camTransform.getWorldPosition());
+    }
   }
 
   private onOrbUnaim(): void {
     if (!this.started) return;
     this.aimedCount = Math.max(0, this.aimedCount - 1);
     if (this.aimedCount === 0) {
+      this.aimedOrb = null;
       this.roomMixUI.hideOrbName();
+    }
+  }
+
+  // ---- Per-frame: the name label follows the aimed orb and faces the user -----------
+  private onLateUpdate(): void {
+    if (!this.started || !this.aimedOrb) return;
+    if (!this.roomMixUI.isOrbNameVisible()) return;
+    // Stay with the orb while it is dragged.
+    this.roomMixUI.positionOrbNameAt(this.aimedOrb.getLabelAnchorWorld());
+    // Face the user.
+    if (this.camTransform) {
+      this.roomMixUI.billboardOrbName(this.camTransform.getWorldPosition());
     }
   }
 

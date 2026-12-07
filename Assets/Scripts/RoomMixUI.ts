@@ -17,6 +17,12 @@
 //   hideOrbName(): void
 //   onGatherPressed: PublicApi<void>   // fires when the Gather button is pressed
 //
+// Added (non-breaking) for the follow-the-orb name label:
+//   showOrbNameAt(name: string, worldPos: vec3): void  // show + place in world
+//   positionOrbNameAt(worldPos: vec3): void            // per-frame reposition
+//   billboardOrbName(cameraWorldPos: vec3): void        // face the user
+//   isOrbNameVisible(): boolean
+//
 // Scene authoring: this module owns four authored surface roots under its host
 // (trayPanel / gatherButton / startHint / orbNameLabel). panelRoot() adopts the
 // bootstrap-authored child if present, else creates a fallback at the layout
@@ -181,6 +187,44 @@ export class RoomMixUI extends BaseScriptComponent {
     if (this.orbNameRoot) {
       this.orbNameRoot.enabled = true
     }
+  }
+
+  // Show the name AND place the label at a world position (above the aimed orb).
+  // Non-breaking companion to showOrbName — RoomMixMain calls this with the orb's
+  // world-space label anchor so the name appears on the orb, not back at the tray.
+  public showOrbNameAt(name: string, worldPos: vec3): void {
+    this.showOrbName(name)
+    this.positionOrbNameAt(worldPos)
+  }
+
+  // Per-frame reposition of the label root in WORLD space. Safe to call every
+  // frame while the orb is aimed/dragged so the label stays stuck to the orb.
+  public positionOrbNameAt(worldPos: vec3): void {
+    if (this.orbNameRoot) {
+      this.orbNameRoot.getTransform().setWorldPosition(worldPos)
+    }
+  }
+
+  // Billboard the label toward the user. Rotates the label root so its +Z (the
+  // face the text reads from) points at the camera. Call each frame while visible.
+  public billboardOrbName(cameraWorldPos: vec3): void {
+    if (!this.orbNameRoot) {
+      return
+    }
+    const t = this.orbNameRoot.getTransform()
+    const labelPos = t.getWorldPosition()
+    // World-space Text faces along its local +Z; make +Z point FROM the label
+    // TOWARD the camera so the glyphs face the user.
+    const toCam = cameraWorldPos.sub(labelPos)
+    if (toCam.lengthSquared < 1e-6) {
+      return
+    }
+    const rot = quat.lookAt(toCam.normalize(), vec3.up())
+    t.setWorldRotation(rot)
+  }
+
+  public isOrbNameVisible(): boolean {
+    return !!this.orbNameRoot && this.orbNameRoot.enabled
   }
 
   public hideOrbName(): void {

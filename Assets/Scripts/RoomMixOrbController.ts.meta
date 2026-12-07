@@ -31,10 +31,12 @@
   ScriptInputsHidden:
     baseEmissiveColor: false
     fullVolumeDistanceCm: false
+    hoverHighlightBoost: false
     nearBrightenBoost: false
     orbVisual: false
     partName: false
     pulseAmount: false
+    pulseFarFloor: false
     silenceDistanceCm: false
   ScriptTypesHidden:
     {}
@@ -50,7 +52,9 @@
       fullVolumeDistanceCm: !<float> 50.000000
       silenceDistanceCm: !<float> 250.000000
       pulseAmount: 0.150000
+      pulseFarFloor: 0.500000
       nearBrightenBoost: 1.500000
+      hoverHighlightBoost: 0.700000
       baseEmissiveColor: !<Vec4> {x: 1.000000, y: 0.700000, z: 0.200000, w: 1.000000}
   ScriptTypes:
     -
@@ -61,5 +65,7 @@
     - // @input float fullVolumeDistanceCm = 50
     - // @input float silenceDistanceCm = 250
     - // @input float pulseAmount = 0.15
-    - // @input float nearBrightenBoost = 1.5
-    - "// @input vec4 baseEmissiveColor = {1,0.7,0.2,1}"
+    - // @input float pulseFarFloor = 0.5
+    - // @input float nearBrightenBoost = 1.15
+    - // @input float hoverHighlightBoost = 0.7
+    - "// @input vec4 baseEmissiveColor = {0.6,0.2,0.06,1}"

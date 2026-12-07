@@ -6,9 +6,9 @@
     - !<own> 0005641c-028d-459a-0000-000000014b4d
     - !<own> f5d74682-203a-4970-81ea-9fa7b88c96bb
     - !<own> fe1131c3-d31e-4faa-82c2-2888e7f586bd
-    - !<own> f1f90df2-3969-4053-ad3e-1f8e0a40c9d8
     - !<own> 054ba57e-5b90-4a6c-91bf-7900d5de08d7
     - !<own> 13876f4a-d2c4-4302-8607-e58f6354a998
+    - !<own> dba43c3e-c58b-42e0-88cd-14ce403f3d76
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -38,6 +38,7 @@
   Components:
     - !<own> 00000000-0000-0065-0000-000000000065
     - !<own> e5553c8a-0b7e-4ef4-92d9-3e1318fb82c1
+    - !<own> 179e9eeb-537b-413a-8b8c-80b2eed60a4e
 - !<Camera/00000000-0000-0065-0000-000000000065>
   PrefabRemaps:
     []
@@ -265,8 +266,6 @@
   ScriptInputsDefault:
     manipulateRootSceneObject: true
     enableTranslation: true
-    enableRotation: true
-    enableScale: true
     minimumScaleFactor: true
     maximumScaleFactor: true
     enableStretchZ: true
@@ -285,8 +284,8 @@
     "":
       manipulateRootSceneObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       enableTranslation: true
-      enableRotation: true
-      enableScale: true
+      enableRotation: false
+      enableScale: false
       minimumScaleFactor: 0.250000
       maximumScaleFactor: !<float> 20.000000
       enableStretchZ: true
@@ -447,13 +446,13 @@
   Volume: 1.000000
   EnableMixToSnap: false
   RecordVolume: 1.000000
-  EnableSpatialAudio: false
+  EnableSpatialAudio: true
   EnableDistanceEffect: false
   CurveType: Logarithm
   MinDistance: 0.000000
   MaxDistance: 100.000000
   EnableDirectivityEffect: false
-  EnablePositionEffect: false
+  EnablePositionEffect: true
 - !<SceneObject/0cffb60e-73f6-43c5-bb4f-286d39e0f1f6>
   PrefabRemaps:
     []
@@ -626,6 +625,11 @@
   ScriptTypes:
     "":
       {}
+- !<AudioListenerComponent/179e9eeb-537b-413a-8b8c-80b2eed60a4e>
+  PrefabRemaps:
+    []
+  Name: Audio Listener
+  Enabled: true
 - !<SceneObject/181c239f-175e-4912-94fc-d37a2599b2d6>
   PrefabRemaps:
     []
@@ -651,7 +655,9 @@
     fullVolumeDistanceCm: true
     silenceDistanceCm: true
     pulseAmount: true
+    pulseFarFloor: true
     nearBrightenBoost: true
+    hoverHighlightBoost: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -661,8 +667,10 @@
       fullVolumeDistanceCm: !<float> 50.000000
       silenceDistanceCm: !<float> 250.000000
       pulseAmount: 0.150000
+      pulseFarFloor: 0.500000
       nearBrightenBoost: 1.500000
-      baseEmissiveColor: !<Vec4> {x: 0.150000, y: 0.900000, z: 1.000000, w: 1.000000}
+      hoverHighlightBoost: 0.700000
+      baseEmissiveColor: !<Vec4> {x: 0.080000, y: 0.260000, z: 0.600000, w: 1.000000}
   ScriptTypes:
     "":
       {}
@@ -715,8 +723,6 @@
   ScriptInputsDefault:
     manipulateRootSceneObject: true
     enableTranslation: true
-    enableRotation: true
-    enableScale: true
     minimumScaleFactor: true
     maximumScaleFactor: true
     enableStretchZ: true
@@ -735,8 +741,8 @@
     "":
       manipulateRootSceneObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       enableTranslation: true
-      enableRotation: true
-      enableScale: true
+      enableRotation: false
+      enableScale: false
       minimumScaleFactor: 0.250000
       maximumScaleFactor: !<float> 20.000000
       enableStretchZ: true
@@ -802,22 +808,6 @@
     []
   Components:
     - !<own> e1031f7e-3474-489f-a529-282f7192f812
-- !<ScriptComponent/21a532b1-b499-41ac-bd2b-230f38d4e5f2>
-  PrefabRemaps:
-    []
-  Name: AgentInspectScript
-  Enabled: true
-  ScriptAsset: !<reference> 0b25079c-f5bf-4c6d-96c4-f43b89dfa213
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
-  ScriptTypes:
-    "":
-      {}
 - !<SceneObject/21a67714-10cd-4ad0-881d-85049ed5159d>
   PrefabRemaps:
     []
@@ -1064,13 +1054,13 @@
   Volume: 1.000000
   EnableMixToSnap: false
   RecordVolume: 1.000000
-  EnableSpatialAudio: false
+  EnableSpatialAudio: true
   EnableDistanceEffect: false
   CurveType: Logarithm
   MinDistance: 0.000000
   MaxDistance: 100.000000
   EnableDirectivityEffect: false
-  EnablePositionEffect: false
+  EnablePositionEffect: true
 - !<SceneObject/2dae2a27-8ce6-466a-8bff-622195c1b3a8>
   PrefabRemaps:
     []
@@ -1301,8 +1291,6 @@
   ScriptInputsDefault:
     manipulateRootSceneObject: true
     enableTranslation: true
-    enableRotation: true
-    enableScale: true
     minimumScaleFactor: true
     maximumScaleFactor: true
     enableStretchZ: true
@@ -1321,8 +1309,8 @@
     "":
       manipulateRootSceneObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       enableTranslation: true
-      enableRotation: true
-      enableScale: true
+      enableRotation: false
+      enableScale: false
       minimumScaleFactor: 0.250000
       maximumScaleFactor: !<float> 20.000000
       enableStretchZ: true
@@ -1539,7 +1527,9 @@
     fullVolumeDistanceCm: true
     silenceDistanceCm: true
     pulseAmount: true
+    pulseFarFloor: true
     nearBrightenBoost: true
+    hoverHighlightBoost: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -1549,8 +1539,10 @@
       fullVolumeDistanceCm: !<float> 50.000000
       silenceDistanceCm: !<float> 250.000000
       pulseAmount: 0.150000
+      pulseFarFloor: 0.500000
       nearBrightenBoost: 1.500000
-      baseEmissiveColor: !<Vec4> {x: 1.000000, y: 0.250000, z: 0.800000, w: 1.000000}
+      hoverHighlightBoost: 0.700000
+      baseEmissiveColor: !<Vec4> {x: 0.600000, y: 0.100000, z: 0.420000, w: 1.000000}
   ScriptTypes:
     "":
       {}
@@ -2159,8 +2151,6 @@
   ScriptInputsDefault:
     manipulateRootSceneObject: true
     enableTranslation: true
-    enableRotation: true
-    enableScale: true
     minimumScaleFactor: true
     maximumScaleFactor: true
     enableStretchZ: true
@@ -2179,8 +2169,8 @@
     "":
       manipulateRootSceneObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       enableTranslation: true
-      enableRotation: true
-      enableScale: true
+      enableRotation: false
+      enableScale: false
       minimumScaleFactor: 0.250000
       maximumScaleFactor: !<float> 20.000000
       enableStretchZ: true
@@ -2308,7 +2298,9 @@
     fullVolumeDistanceCm: true
     silenceDistanceCm: true
     pulseAmount: true
+    pulseFarFloor: true
     nearBrightenBoost: true
+    hoverHighlightBoost: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -2318,8 +2310,10 @@
       fullVolumeDistanceCm: !<float> 50.000000
       silenceDistanceCm: !<float> 250.000000
       pulseAmount: 0.150000
+      pulseFarFloor: 0.500000
       nearBrightenBoost: 1.500000
-      baseEmissiveColor: !<Vec4> {x: 0.600000, y: 1.000000, z: 0.200000, w: 1.000000}
+      hoverHighlightBoost: 0.700000
+      baseEmissiveColor: !<Vec4> {x: 0.160000, y: 0.600000, z: 0.120000, w: 1.000000}
   ScriptTypes:
     "":
       {}
@@ -2369,6 +2363,22 @@
     []
   Components:
     []
+- !<ScriptComponent/9a77d258-1d8d-48d4-8500-b69e379c7048>
+  PrefabRemaps:
+    []
+  Name: AgentInspectScript
+  Enabled: true
+  ScriptAsset: !<reference> 0b25079c-f5bf-4c6d-96c4-f43b89dfa213
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/9c3a7929-faa9-4369-a85c-c75a6ab4eee7>
   PrefabRemaps:
     []
@@ -2602,13 +2612,13 @@
   Volume: 1.000000
   EnableMixToSnap: false
   RecordVolume: 1.000000
-  EnableSpatialAudio: false
+  EnableSpatialAudio: true
   EnableDistanceEffect: false
   CurveType: Logarithm
   MinDistance: 0.000000
   MaxDistance: 100.000000
   EnableDirectivityEffect: false
-  EnablePositionEffect: false
+  EnablePositionEffect: true
 - !<SceneObject/aa60a675-3cd2-43ed-b270-c6b426493321>
   PrefabRemaps:
     []
@@ -2814,8 +2824,9 @@
     fullVolumeDistanceCm: true
     silenceDistanceCm: true
     pulseAmount: true
+    pulseFarFloor: true
     nearBrightenBoost: true
-    baseEmissiveColor: true
+    hoverHighlightBoost: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -2825,8 +2836,10 @@
       fullVolumeDistanceCm: !<float> 50.000000
       silenceDistanceCm: !<float> 250.000000
       pulseAmount: 0.150000
+      pulseFarFloor: 0.500000
       nearBrightenBoost: 1.500000
-      baseEmissiveColor: !<Vec4> {x: 1.000000, y: 0.700000, z: 0.200000, w: 1.000000}
+      hoverHighlightBoost: 0.700000
+      baseEmissiveColor: !<Vec4> {x: 0.850000, y: 0.140000, z: 0.020000, w: 1.000000}
   ScriptTypes:
     "":
       {}
@@ -3300,6 +3313,22 @@
     - !<own> f74a6bbb-4fba-4d8b-9b4e-64dd1c3e9ac3
   Components:
     []
+- !<SceneObject/dba43c3e-c58b-42e0-88cd-14ce403f3d76>
+  PrefabRemaps:
+    []
+  Name: AiPreviewAgent Handler
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 9a77d258-1d8d-48d4-8500-b69e379c7048
+    - !<own> f56ea6e1-5e86-4925-a4cd-c2b4b827d397
 - !<SceneObject/dcc36a33-e23d-48f3-8e96-f9c9fd3cd030>
   PrefabRemaps:
     []
@@ -3577,21 +3606,6 @@
     []
   Components:
     []
-- !<SceneObject/f1f90df2-3969-4053-ad3e-1f8e0a40c9d8>
-  PrefabRemaps:
-    []
-  Name: AiPreviewAgent Handler
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> 21a532b1-b499-41ac-bd2b-230f38d4e5f2
 - !<SceneObject/f26b0903-d116-42b7-a268-ec5326241d1c>
   PrefabRemaps:
     []
@@ -3642,6 +3656,22 @@
     - !<own> fb7a1789-90aa-4a6c-8efc-faee8d59424b
   Components:
     []
+- !<ScriptComponent/f56ea6e1-5e86-4925-a4cd-c2b4b827d397>
+  PrefabRemaps:
+    []
+  Name: AgentInteractScript
+  Enabled: true
+  ScriptAsset: !<reference> 29091811-e792-46be-bfa4-28ddec5f11be
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/f5d74682-203a-4970-81ea-9fa7b88c96bb>
   PrefabRemaps:
     - 0847d2bb-a13f-4c4a-a404-169f67308f6f: d4da8107-4c33-4f45-469e-e20df6a6ac7e
@@ -3758,7 +3788,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Position: {x: 0.000000, y: 0.000000, z: -30.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -3801,10 +3831,10 @@
   Volume: 1.000000
   EnableMixToSnap: false
   RecordVolume: 1.000000
-  EnableSpatialAudio: false
+  EnableSpatialAudio: true
   EnableDistanceEffect: false
   CurveType: Logarithm
   MinDistance: 0.000000
   MaxDistance: 100.000000
   EnableDirectivityEffect: false
-  EnablePositionEffect: false
+  EnablePositionEffect: true

@@ -86,20 +86,79 @@ function wrapLoop(stereo) {
     return { left: L, right: R };
 }
 
-// Peak-normalize a {left,right} to a target ceiling (leaves headroom so the four
-// stems sum without clipping).
-function normalizeTo(stereo, ceiling) {
+// ── A-weighted loudness measurement ─────────────────────────────
+// Peak-normalization alone left the four stems at wildly different A-weighted
+// loudness (drums ~13 dB under chords) AND let their sum clip at +3 dBFS. We
+// instead LOUDNESS-MATCH: measure each stem's A-weighted RMS, apply a gain to
+// hit a shared target, then clamp so the per-stem peak never exceeds a ceiling
+// chosen so the four loudness-matched stems sum below full scale.
+function aWeight(f) {
+    const f2 = f * f;
+    const num = 12194 * 12194 * f2 * f2;
+    const den = (f2 + 20.6 * 20.6) *
+        Math.sqrt((f2 + 107.7 * 107.7) * (f2 + 737.9 * 737.9)) *
+        (f2 + 12194 * 12194);
+    return (num / den) * Math.pow(10, 1.9997 / 20); // ~1.0 at 1 kHz
+}
+// A-weighted RMS of a stereo buffer, measured spectrally (mono mix), returned as
+// a linear amplitude on the same scale as peak amplitude.
+function aWeightedRms(stereo) {
+    const srcL = stereo.left, srcR = stereo.right;
+    let N = 1; while (N < srcL.length) N <<= 1;
+    const re = new Float64Array(N), im = new Float64Array(N);
+    for (let i = 0; i < srcL.length; i++) re[i] = 0.5 * (srcL[i] + srcR[i]);
+    // iterative radix-2 FFT
+    for (let i = 1, j = 0; i < N; i++) {
+        let bit = N >> 1;
+        for (; j & bit; bit >>= 1) j ^= bit;
+        j ^= bit;
+        if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    for (let len = 2; len <= N; len <<= 1) {
+        const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+        for (let i = 0; i < N; i += len) {
+            let cr = 1, ci = 0;
+            for (let k = 0; k < len / 2; k++) {
+                const ur = re[i + k], ui = im[i + k];
+                const vr = re[i + k + len / 2] * cr - im[i + k + len / 2] * ci;
+                const vi = re[i + k + len / 2] * ci + im[i + k + len / 2] * cr;
+                re[i + k] = ur + vr; im[i + k] = ui + vi;
+                re[i + k + len / 2] = ur - vr; im[i + k + len / 2] = ui - vi;
+                const ncr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = ncr;
+            }
+        }
+    }
+    let eAw = 0;
+    for (let k = 1; k < N / 2; k++) {
+        const f = k * SR / N;
+        const mag2 = re[k] * re[k] + im[k] * im[k];
+        const a = aWeight(f);
+        eAw += mag2 * a * a;
+    }
+    // Parseval: time-domain A-weighted RMS amplitude ~ sqrt(2*sum)/N.
+    return Math.sqrt(2 * eAw) / N;
+}
+function peakOf(stereo) {
     let peak = 0;
     for (let i = 0; i < stereo.left.length; i++) {
         peak = Math.max(peak, Math.abs(stereo.left[i]), Math.abs(stereo.right[i]));
     }
-    if (peak <= 1e-6) return stereo;
-    const g = ceiling / peak;
-    for (let i = 0; i < stereo.left.length; i++) {
-        stereo.left[i] *= g;
-        stereo.right[i] *= g;
-    }
+    return peak;
+}
+function applyGain(stereo, g) {
+    for (let i = 0; i < stereo.left.length; i++) { stereo.left[i] *= g; stereo.right[i] *= g; }
     return stereo;
+}
+// Loudness-match to `targetAwRms`, but never let the peak exceed `peakCeiling`.
+// Returns the gain actually applied.
+function loudnessMatch(stereo, targetAwRms, peakCeiling) {
+    const aw = aWeightedRms(stereo);
+    if (aw <= 1e-9) return 1;
+    let g = targetAwRms / aw;
+    const pk = peakOf(stereo);
+    if (pk * g > peakCeiling) g = peakCeiling / pk; // clamp to protect the mix sum
+    applyGain(stereo, g);
+    return g;
 }
 
 function renderStem(tracks) {
@@ -108,14 +167,50 @@ function renderStem(tracks) {
     return m.render(tracks, { bpm: BPM, duration: RENDER_SEC, master: { normalize: 'none' } });
 }
 
+// ── Mix targets ─────────────────────────────────────────────────
+// Shared A-weighted loudness target: all four stems are matched to this so none
+// dominates (A-weighted spread held to ~a couple dB). Set near the natural
+// loudness of the mid-focused chords/melody so the drums come UP and the bass
+// comes DOWN, instead of forcing everything to one stem's level.
+const TARGET_AW_RMS = 0.035;
+// Per-stem peak ceilings. The sum of four loudness-matched stems is dominated by
+// their aligned transients; these ceilings are tuned (verified by the summing in
+// measure_stems.js) so the volume-1.0 sum peak stays <= 0.95 full-scale. Drums
+// keep the most headroom because the kick is a sharp isolated transient.
+const PEAK_CEILING = {
+    StemDrums: 0.80,
+    StemBass: 0.56,
+    StemChords: 0.38,
+    StemMelody: 0.38,
+};
+
+// Transient-heavy stems (drums' kick crack, bass note attacks) have a large
+// crest factor, so a plain peak clamp pins their loudness far below the others.
+// A gentle tanh soft-limiter tames those isolated peaks first, dropping the
+// crest factor so the loudness match can bring the stem up to the shared target
+// without one spike blowing the ceiling. Pitched comp/melody are left untouched.
+const SOFT_LIMIT = {
+    // threshold (fraction of the pre-normalized peak), makeup
+    StemDrums: 0.30,
+    StemBass: 0.55,
+};
+function softLimitStereo(stereo, threshold) {
+    const pk = peakOf(stereo) || 1;
+    const thr = threshold * pk; // threshold relative to this stem's own peak
+    m.softLimit(stereo.left, thr, 1.0);
+    m.softLimit(stereo.right, thr, 1.0);
+    return stereo;
+}
+
 const results = [];
-function finish(name, rawStereo, ceiling) {
+function finish(name, rawStereo) {
     const wrapped = wrapLoop(rawStereo);
-    normalizeTo(wrapped, ceiling);
+    if (SOFT_LIMIT[name] !== undefined) softLimitStereo(wrapped, SOFT_LIMIT[name]);
+    const g = loudnessMatch(wrapped, TARGET_AW_RMS, PEAK_CEILING[name]);
     const file = path.join(OUT_DIR, name + '.wav');
     m.WavBuilder.write(wrapped, file);
     results.push({ name, file });
-    console.log('WROTE', name, '->', file);
+    console.log('WROTE', name, '-> gain', g.toFixed(3), 'peak', peakOf(wrapped).toFixed(3), '->', file);
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -125,21 +220,35 @@ function finish(name, rawStereo, ceiling) {
     const drums = m.composeDrums({
         genre: 'lofi',          // swung boom-bap feel, light swing
         bars: BARS,
-        energy: 0.42,           // laid-back, soft
+        energy: 0.72,           // was 0.42 — lifted so snare backbeat + hats keep their
+                                // ghost notes and read clearly, not just the kick.
         fills: false,           // keep it a clean loop (no bar-4 fill that breaks the wrap)
         embellish: 0.2,
         seed: 1011,
     });
     console.log('DRUMS meta', JSON.stringify(drums.meta));
-    // Soften + add gentle vinyl warmth: roll off highs, keep kick low/tight.
+    // Previously a blanket LPF 7000 was forced onto EVERY lane, darkening the
+    // snare/hat and leaving the stem 86% sub-120Hz (nearly inaudible on laptop/
+    // glasses speakers). Now: only the KICK gets a gentle low-pass for vinyl
+    // warmth; snare and hat keep their full mid/high content, and their gains are
+    // lifted so the snare crack and hat shimmer carry real energy above 1 kHz.
     for (const t of drums) {
         t.opts = t.opts || {};
         t.opts.fx = t.opts.fx || {};
-        if (t.opts.fx.lpf === undefined || t.opts.fx.lpf > 7000) t.opts.fx.lpf = 7000;
         t.opts.humanize = t.opts.humanize || {};
+        if (t.voice === 'kick') {
+            if (t.opts.fx.lpf === undefined || t.opts.fx.lpf > 5500) t.opts.fx.lpf = 5500;
+            t.opts.fx.gain = 0.62;               // was 0.85 — pull the low kick back so the
+                                                 // stem is not 86% sub-120Hz; makes room for
+                                                 // the A-weighted snare/hat energy to dominate.
+        } else if (t.voice === 'snare') {
+            t.opts.fx.gain = 1.9;                // was 0.6 — strong backbeat crack (mid/high)
+        } else if (t.voice === 'hat') {
+            t.opts.fx.gain = 1.5;                // was 0.42 — clear hi-hat shimmer >1 kHz
+        }
     }
     const raw = renderStem(drums);
-    finish('StemDrums', raw, 0.70);
+    finish('StemDrums', raw);
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -154,12 +263,18 @@ function finish(name, rawStereo, ceiling) {
         variation: 0.15,        // keep it simple/sparse
         seed: 2022,
     });
-    const bassTrack = m.track('bass', 'subBass', bass, {
-        fx: { hpf: 40, lpf: 260, reverb: null, gain: 0.85 },
+    // Was 'subBass' (pure sine, ALL energy <250 Hz) at gain 0.85 — too hot and
+    // invisible on small speakers. 'synthBass' (two saws + sub sine + filter env)
+    // carries upper harmonics so the pitch is audible on laptop/glasses speakers;
+    // the LPF is opened from 260 -> 1200 Hz to let those harmonics through while
+    // the stem still owns the low end under the others. Overall level is pulled
+    // down by the loudness match (and a lower pre-gain) to free up headroom.
+    const bassTrack = m.track('bass', 'synthBass', bass, {
+        fx: { hpf: 40, lpf: 1200, reverb: null, gain: 0.55 },
         humanize: { timeJitter: 0.012, velJitter: 0.10 },
     });
     const raw = renderStem([bassTrack]);
-    finish('StemBass', raw, 0.72);
+    finish('StemBass', raw);
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -177,7 +292,7 @@ function finish(name, rawStereo, ceiling) {
         humanize: { groove: 'swing', swingAmount: 0.14, timeJitter: 0.014, velJitter: 0.12 },
     });
     const raw = renderStem([compTrack]);
-    finish('StemChords', raw, 0.62);
+    finish('StemChords', raw);
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -202,7 +317,7 @@ function finish(name, rawStereo, ceiling) {
         humanize: { timeJitter: 0.016, velJitter: 0.12 },
     });
     const raw = renderStem([melodyTrack]);
-    finish('StemMelody', raw, 0.58);
+    finish('StemMelody', raw);
 }
 
 console.log('DONE', JSON.stringify(results.map(r => r.name)));

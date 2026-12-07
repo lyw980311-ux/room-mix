@@ -2,17 +2,17 @@
 
 A song you can walk around inside. A small Lens for SPECS, built for the Devpost hackathon "Learn AR with SPECS" (Round 2).
 
-Four glowing orbs float in your room. Each one loops one part of the same song: drums, bass, chords, melody. Pinch an orb, carry it, and let it go where you want. Then walk. The parts you are close to get louder and the far ones fade. Your room is the mixer and walking is the fader. One Gather button brings all four orbs back to the tray.
+Four glowing orbs float in your room. Each one loops one part of the same song: drums, bass, chords, melody. Pinch an orb, carry it, and let it go where you want. Then walk. The parts you are close to get louder and the far ones fade, and each part is placed on the side its orb is on. Your room is the mixer and walking is the fader. One Gather button brings all four orbs back to the tray.
 
 ## Try it in the Lens Studio preview
 
 No glasses needed.
 
 1. Open `LearnSpecsLens.esproj` in Lens Studio 5.25.1 and accept the LEAF plugin if asked.
-2. Use the Interactive Preview, with the sound on.
+2. Use the Interactive Preview, with the sound on. Headphones make left and right easier to hear.
 3. Click and drag an orb to carry it. Release to leave it floating there.
 4. Move with W A S D and Q / E. Walk toward an orb and its part gets louder. Walk away and it fades.
-5. Aim at an orb to see its name (Drums, Bass, Chords, Melody).
+5. Aim at an orb: it lights up and its name appears above it (Drums, Bass, Chords, Melody).
 6. Press Gather to bring all four back to the tray.
 
 ## What is in this repository
@@ -20,15 +20,15 @@ No glasses needed.
 | Path | What it is |
 |---|---|
 | `devpost/design-brief.md` | The plan, written with the Devpost `plan-lens` skill before any building. |
-| `Assets/Scripts/RoomMix*.ts` | The Lens logic. `RoomMixOrbController.ts` measures the distance from the camera to each orb every frame and sets that part's volume from it (full within 50 cm, near silent by 250 cm). `RoomMixAudioSync.ts` starts the four loops together. |
-| `Assets/Scripts/Leaf/` | Five LEAF scenarios, one for each done criterion in the brief. |
+| `Assets/Scripts/RoomMix*.ts` | The Lens logic. `RoomMixOrbController.ts` measures the distance from the camera to each orb every frame and sets that part's volume from it (full within 50 cm, near silent by 250 cm), switches on left/right placement, and pulses each orb from its own part. `RoomMixAudioSync.ts` starts the four loops together. `RoomMixStemEnvelopes.ts` holds the loudness curve of each part for the pulse. |
+| `Assets/Scripts/Leaf/` | Eleven LEAF scenarios: one for each done criterion in the brief, and six added after a review of the first build. |
 | `Assets/GeneratedSFX/` | The four parts as 12-second loops (80 BPM, A minor) and three small interface sounds. All synthesized by script during the build. No samples. |
 | `Assets/GeneratedMeshes/` | The four orbs. |
-| `tempAssetGen/`, `.clad/tmp/` | The scripts that generated the sounds and the orb meshes. |
+| `tempAssetGen/`, `.clad/tmp/` | The scripts that generated and measured the sounds and generated the orb meshes. |
 
 ## Done criteria and tests
 
-Each done criterion in the brief has a LEAF scenario that runs in the Lens Studio preview. All five pass.
+Every done criterion in the brief has a LEAF scenario that runs in the Lens Studio preview. All pass.
 
 | # | Done criterion | Result in preview |
 |---|---|---|
@@ -38,7 +38,24 @@ Each done criterion in the brief has a LEAF scenario that runs in the Lens Studi
 | 4 | Each orb pulses with its sound and shows its name when aimed at | Pass |
 | 5 | Gather brings all four orbs back to the tray | Pass. 0 cm from the tray positions |
 
-Not proven without glasses: how natural the fades feel while really walking, and whether the Gather button is comfortable to reach with a real hand.
+The first build passed these five but still differed from the brief in ways the tests did not look at. After a review, seven things were fixed and six checks were added. They pass too.
+
+| Check | What it looks at |
+|---|---|
+| Per-part pulse | Each orb pulses from its own part's loudness, and still pulses from far away |
+| Label follows the orb | The name appears above the aimed orb wherever it has been placed, and faces the user |
+| Hues and hover | Four clearly different colours at every distance, and a highlight on the aimed orb |
+| Move only | Orbs can be moved but not rotated or scaled |
+| Left and right | Spatial placement is on for the four parts, and the engine's own distance fade is off so the script is the only fade |
+| In time | The four loops report the same playback position in the same frame after about 20 seconds |
+
+Also confirmed in the Interactive Preview: the Gather button responds to a pointer pinch aimed at it, not only to the test calling it directly.
+
+Measured from the audio files: all four parts together at full volume peak at 0.92 of full scale, and the four parts sit within 2.6 dB of each other (A-weighted).
+
+Not proven by a test: that left and right can be heard. The settings are checked, but the sound itself has to be judged by ear.
+
+Not proven without glasses: how natural the fades and the placement feel while really walking.
 
 ## How it was made
 

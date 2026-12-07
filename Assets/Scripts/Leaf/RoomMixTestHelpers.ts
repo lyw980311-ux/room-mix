@@ -90,3 +90,103 @@ function findRenderMeshVisualHost(obj: SceneObject): SceneObject | null {
   }
   return null
 }
+
+/** The RenderMeshVisual the controller clones/colors on an orb (pulsed visual). */
+export function orbRenderMeshVisual(orbName: string): RenderMeshVisual {
+  const host = orbPulsedVisual(orbName)
+  const rmv = host.getComponent("Component.RenderMeshVisual") as RenderMeshVisual
+  if (!rmv) throw new Error(`No RenderMeshVisual on pulsed visual of "${orbName}"`)
+  return rmv
+}
+
+/**
+ * The orb's live material color as a vec4. The orb's OrbEmissive ShaderGraph tints
+ * via `baseColorFactor` (NOT the PBR `emissive`/`baseColor`); the controller writes
+ * the hue there every frame. Read that same port, falling back to the PBR names so
+ * the helper still works if the material is ever swapped. Throws if none resolve.
+ */
+export function orbBaseColor(orbName: string): vec4 {
+  const pass = orbRenderMeshVisual(orbName).mainMaterial.mainPass as any
+  const candidates = ["baseColorFactor", "emissive", "baseColor"]
+  for (const name of candidates) {
+    try {
+      const c = pass[name]
+      if (c !== undefined && c !== null) {
+        // SNAPSHOT into a fresh vec4. The pass color getter can return a live
+        // reference the controller keeps mutating in place every frame; holding it
+        // would make a "before" and "after" read compare equal. Copy the channels
+        // out immediately so each call captures the value AT THAT MOMENT.
+        return new vec4(c.r, c.g, c.b, c.a)
+      }
+    } catch (e) {
+      // property not present on this pass — try the next
+    }
+  }
+  throw new Error(`No readable color port (baseColorFactor/emissive/baseColor) on "${orbName}"`)
+}
+
+/**
+ * The InteractableManipulation component on an orb SceneObject. Its enable flags are
+ * authored @input fields (private in TS but plain properties at runtime), read via a
+ * loose cast below.
+ */
+export function orbManipulation(orbName: string): any {
+  const so = findSceneObjectByName(orbName)
+  if (!so) throw new Error(`Scene object "${orbName}" not found`)
+  // InteractableManipulation is a ScriptComponent; resolve by its exposed API surface.
+  const scripts = so.getComponents("Component.ScriptComponent") as any[]
+  for (const s of scripts) {
+    // The manipulation component exposes canTranslate()/canRotate()/canScale().
+    if (s && typeof s.canTranslate === "function" && typeof s.canScale === "function") {
+      return s
+    }
+  }
+  throw new Error(`InteractableManipulation not found on "${orbName}"`)
+}
+
+/** World position of the orbNameLabel root. */
+export function orbNameLabelWorldPos(): vec3 {
+  const so = findSceneObjectByName("orbNameLabel")
+  if (!so) throw new Error("orbNameLabel not found")
+  return so.getTransform().getWorldPosition()
+}
+
+/** Whether the orbNameLabel root is enabled (visible). */
+export function orbNameLabelEnabled(): boolean {
+  const so = findSceneObjectByName("orbNameLabel")
+  if (!so) throw new Error("orbNameLabel not found")
+  return so.enabled
+}
+
+/** Find the camera SceneObject (same walk as the Lens) and report its AudioListener. */
+export function cameraAudioListener(): Component | null {
+  const count = global.scene.getRootObjectsCount()
+  for (let i = 0; i < count; i++) {
+    const camObj = findCameraIn(global.scene.getRootObject(i))
+    if (camObj) {
+      return camObj.getComponent("Component.AudioListenerComponent") as Component | null
+    }
+  }
+  return null
+}
+
+/** Whether an AudioListenerComponent exists anywhere in the scene (listener present). */
+export function sceneHasAudioListener(): boolean {
+  const count = global.scene.getRootObjectsCount()
+  for (let i = 0; i < count; i++) {
+    if (findAudioListenerIn(global.scene.getRootObject(i))) return true
+  }
+  return false
+}
+
+function findAudioListenerIn(obj: SceneObject): SceneObject | null {
+  if (!obj) return null
+  const l = obj.getComponent("Component.AudioListenerComponent")
+  if (l) return obj
+  const n = obj.getChildrenCount()
+  for (let i = 0; i < n; i++) {
+    const f = findAudioListenerIn(obj.getChild(i))
+    if (f) return f
+  }
+  return null
+}

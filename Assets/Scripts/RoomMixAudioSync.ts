@@ -61,6 +61,16 @@ export class RoomMixAudioSync extends BaseScriptComponent {
         return ((getTime() - this.startTime) % this.loopLengthSeconds) / this.loopLengthSeconds;
     }
 
+    // Shared transport time within the current loop, in SECONDS ([0, loopLengthSeconds)).
+    // All four stems were started together via play(-1), so this single value indexes
+    // every stem's baked loudness envelope. Returns 0 if the transport has not started.
+    getLoopTime(): number {
+        if (!this.started) {
+            return 0;
+        }
+        return (getTime() - this.startTime) % this.loopLengthSeconds;
+    }
+
     // A [0,1] musical pulse for scale-animation: sharp on each beat, decaying toward 0.
     // Returns 0 if the transport has not started.
     getBeatPulse(): number {

@@ -9,6 +9,12 @@ import {RoomMixC2DragStaysScenario} from "./RoomMixC2DragStaysScenario"
 import {RoomMixC3DistanceVolumeScenario} from "./RoomMixC3DistanceVolumeScenario"
 import {RoomMixC4AimAndPulseScenario} from "./RoomMixC4AimAndPulseScenario"
 import {RoomMixC5GatherScenario} from "./RoomMixC5GatherScenario"
+import {RoomMixC7PerPartPulseScenario} from "./RoomMixC7PerPartPulseScenario"
+import {RoomMixC8LabelFollowsOrbScenario} from "./RoomMixC8LabelFollowsOrbScenario"
+import {RoomMixC9HuesAndHoverScenario} from "./RoomMixC9HuesAndHoverScenario"
+import {RoomMixC10ManipFlagsScenario} from "./RoomMixC10ManipFlagsScenario"
+import {RoomMixC11SpatialAudioScenario} from "./RoomMixC11SpatialAudioScenario"
+import {RoomMixC12StemsInTimeScenario} from "./RoomMixC12StemsInTimeScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -33,6 +39,30 @@ export class LeafIndex extends BaseScriptComponent {
     {
       id: "roommix-c5-gather",
       typename: RoomMixC5GatherScenario.getTypeName(),
+    },
+    {
+      id: "roommix-c7-per-part-pulse",
+      typename: RoomMixC7PerPartPulseScenario.getTypeName(),
+    },
+    {
+      id: "roommix-c8-label-follows-orb",
+      typename: RoomMixC8LabelFollowsOrbScenario.getTypeName(),
+    },
+    {
+      id: "roommix-c9-hues-and-hover",
+      typename: RoomMixC9HuesAndHoverScenario.getTypeName(),
+    },
+    {
+      id: "roommix-c10-manip-flags",
+      typename: RoomMixC10ManipFlagsScenario.getTypeName(),
+    },
+    {
+      id: "roommix-c11-spatial-audio",
+      typename: RoomMixC11SpatialAudioScenario.getTypeName(),
+    },
+    {
+      id: "roommix-c12-stems-in-time",
+      typename: RoomMixC12StemsInTimeScenario.getTypeName(),
     },
   ]
 }
